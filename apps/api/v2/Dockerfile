@@ -7,6 +7,7 @@ WORKDIR /calcom
 
 RUN set -eux;
 RUN ln -s /usr/lib/libssl.so.3 /lib/libssl.so.3
+RUN apk add --no-cache python3 make g++ linux-headers
 
 ENV NODE_ENV="production"
 ENV NODE_OPTIONS="--max-old-space-size=8192"
