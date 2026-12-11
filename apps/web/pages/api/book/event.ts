@@ -1,6 +1,7 @@
 import process from "node:process";
 import { getServerSession } from "@calcom/features/auth/lib/getServerSession";
 import { getRegularBookingService } from "@calcom/features/bookings/di/RegularBookingService.container";
+import { assertBookingAuthentication } from "@calcom/features/bookings/lib/assertBookingAuthentication";
 import { BotDetectionService } from "@calcom/features/bot-detection";
 import { EventTypeRepository } from "@calcom/features/eventtypes/repositories/eventTypeRepository";
 import { FeaturesRepository } from "@calcom/features/flags/features.repository";
@@ -40,6 +41,11 @@ async function handler(req: NextApiRequest & { userId?: number; traceContext: Tr
   });
 
   const session = await getServerSession({ req });
+  await assertBookingAuthentication({
+    prisma,
+    eventTypeId: req.body.eventTypeId,
+    userId: session?.user?.id,
+  });
   /* To mimic API behavior and comply with types */
   req.body = {
     ...req.body,

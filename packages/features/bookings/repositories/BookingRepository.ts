@@ -758,19 +758,26 @@ export class BookingRepository implements IBookingRepository {
       select: bookingsSelect,
     });
 
-    const currentBookingsAllUsersQueryThree = eventTypeId
+    // Salon patch: a pending request that blocks its slot blocks the host on every event type,
+    // not only on the event type it was made for.
+    const hostUserIds = Array.from(userIdAndEmailMap.keys());
+    const pendingBlockingOwners = [
+      ...(eventTypeId ? [{ eventTypeId }] : []),
+      ...(hostUserIds.length ? [{ userId: { in: hostUserIds } }] : []),
+    ];
+    const currentBookingsAllUsersQueryThree = pendingBlockingOwners.length
       ? this.prismaClient.booking.findMany({
           where: {
             startTime: { lte: endDate },
             endTime: { gte: startDate },
             eventType: {
-              id: eventTypeId,
               requiresConfirmation: true,
               requiresConfirmationWillBlockSlot: true,
             },
             status: {
               in: [BookingStatus.PENDING],
             },
+            OR: pendingBlockingOwners,
           },
           select: bookingsSelect,
         })
